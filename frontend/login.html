@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login - NextGen Placement</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background: radial-gradient(circle at top right, #1e1b4b, #0b1120 65%);
+      color: #e2e8f0; min-height: 100vh;
+      display: flex; justify-content: center; align-items: center; padding: 20px;
+    }
+    .card {
+      background: rgba(19, 28, 49, 0.94); border: 1px solid #1e293b;
+      border-radius: 20px; width: 100%; max-width: 420px; padding: 34px 30px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .brand { text-align: center; font-size: 1.5rem; font-weight: 700; color: #f8fafc; margin-bottom: 6px; }
+    .brand span { color: #60a5fa; }
+    h1 { text-align: center; font-size: 1.6rem; color: #f8fafc; margin-bottom: 6px; }
+    .sub { text-align: center; font-size: 0.9rem; color: #94a3b8; margin-bottom: 22px; }
+
+    /* ROLE TOGGLE */
+    .role-toggle {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: #0f172a; padding: 5px; border-radius: 12px;
+      border: 1px solid #1e293b; margin-bottom: 20px;
+    }
+    .role-btn {
+      padding: 9px; border: none; border-radius: 8px; background: transparent;
+      color: #94a3b8; font-weight: 600; font-size: 0.92rem; cursor: pointer; transition: 0.2s;
+    }
+    .role-btn.active { background: #2563eb; color: #fff; }
+
+    .form-group { margin-bottom: 16px; }
+    label { display: block; font-size: 0.85rem; color: #cbd5e1; margin-bottom: 6px; }
+    .input-wrap { position: relative; }
+    input[type="email"], input[type="password"], input[type="text"] {
+      width: 100%; padding: 11px 14px; border-radius: 10px;
+      border: 1px solid #334155; background: #0f172a; color: #f1f5f9; font-size: 0.95rem;
+    }
+    input:focus { outline: none; border-color: #3b82f6; }
+    .eye-btn {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 1rem;
+    }
+
+    .options-row {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 18px; font-size: 0.85rem;
+    }
+    .remember {
+      display: flex; align-items: center; gap: 7px; color: #cbd5e1; cursor: pointer;
+    }
+    .remember input { width: auto; accent-color: #2563eb; cursor: pointer; }
+    .forgot-link {
+      color: #60a5fa; text-decoration: none; cursor: pointer; font-weight: 500;
+    }
+    .forgot-link:hover { text-decoration: underline; }
+
+    .error-box {
+      display: none; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5; padding: 10px 12px; border-radius: 10px;
+      font-size: 0.88rem; margin-bottom: 14px; text-align: center;
+    }
+
+    .submit-btn {
+      width: 100%; padding: 12px; border: none; border-radius: 11px;
+      background: #2563eb; color: #fff; font-weight: 600; font-size: 1rem;
+      cursor: pointer; transition: 0.2s;
+    }
+    .submit-btn:hover { background: #1d4ed8; }
+    .submit-btn:disabled { background: #334155; cursor: not-allowed; }
+
+    .footer { text-align: center; margin-top: 18px; font-size: 0.88rem; color: #94a3b8; }
+    .footer a { color: #60a5fa; text-decoration: none; font-weight: 600; }
+    .footer a:hover { text-decoration: underline; }
+
+    /* MODAL */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
+      justify-content: center; align-items: center; padding: 20px; z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #131c31; border: 1px solid #334155; border-radius: 18px;
+      width: 100%; max-width: 400px; padding: 24px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+    }
+    .modal h3 { font-size: 1.2rem; color: #f8fafc; margin-bottom: 6px; }
+    .modal p { font-size: 0.86rem; color: #94a3b8; margin-bottom: 14px; }
+    .success-msg { color: #34d399; font-size: 0.86rem; margin-top: 10px; display: none; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 14px; }
+    .btn-cancel {
+      padding: 10px 16px; border: 1px solid #334155; border-radius: 9px;
+      background: transparent; color: #cbd5e1; font-weight: 600; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand">✨ NextGen <span>Placement</span></div>
+    <h1>Welcome Back</h1>
+    <p class="sub">Select your role and login to continue.</p>
+
+    <div class="role-toggle">
+      <button type="button" class="role-btn active" id="studentBtn" onclick="setRole('student')">Student</button>
+      <button type="button" class="role-btn" id="companyBtn" onclick="setRole('company')">Company</button>
+    </div>
+
+    <div class="error-box" id="errorBox"></div>
+
+    <form id="loginForm">
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="email" required placeholder="Enter your email" />
+      </div>
+
+      <div class="form-group">
+        <label>Password</label>
+        <div class="input-wrap">
+          <input type="password" id="password" required placeholder="Enter your password" />
+          <button type="button" class="eye-btn" onclick="togglePass()">👁</button>
+        </div>
+      </div>
+
+      <div class="options-row">
+        <label class="remember">
+          <input type="checkbox" id="rememberMe" />
+          Remember me
+        </label>
+        <a class="forgot-link" onclick="openForgot()">Forgot password?</a>
+      </div>
+
+      <button type="submit" class="submit-btn" id="loginBtn">Login to Dashboard</button>
+    </form>
+
+    <div class="footer">
+      Don't have an account? <a href="register.html">Register here</a>
+    </div>
+  </div>
+
+  <!-- FORGOT PASSWORD MODAL -->
+  <div class="modal-backdrop" id="forgotModal">
+    <div class="modal">
+      <h3>Reset Password</h3>
+      <p>Enter your registered email address and we'll send reset instructions (demo mode).</p>
+      <input type="email" id="forgotEmail" placeholder="you@college.edu" />
+      <div class="success-msg" id="forgotMsg">✓ If this email exists, reset instructions have been sent. Please contact your placement admin for urgent resets.</div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" onclick="closeForgot()">Close</button>
+        <button type="button" class="submit-btn" style="padding:10px;" onclick="sendReset()">Send Link</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = 'http://localhost:8080/api';
+    let selectedRole = 'student';
+
+    function setRole(role) {
+      selectedRole = role;
+      document.getElementById('studentBtn').classList.toggle('active', role === 'student');
+      document.getElementById('companyBtn').classList.toggle('active', role === 'company');
+      hideError();
+    }
+
+    function togglePass() {
+      const p = document.getElementById('password');
+      p.type = p.type === 'password' ? 'text' : 'password';
+    }
+
+    function showError(msg) {
+      const box = document.getElementById('errorBox');
+      box.textContent = msg;
+      box.style.display = 'block';
+    }
+
+    function hideError() {
+      document.getElementById('errorBox').style.display = 'none';
+    }
+
+    function openForgot() {
+      document.getElementById('forgotEmail').value = document.getElementById('email').value.trim();
+      document.getElementById('forgotMsg').style.display = 'none';
+      document.getElementById('forgotModal').classList.add('open');
+    }
+
+    function closeForgot() {
+      document.getElementById('forgotModal').classList.remove('open');
+    }
+
+    function sendReset() {
+      const em = document.getElementById('forgotEmail').value.trim();
+      if (!em) return;
+      document.getElementById('forgotMsg').style.display = 'block';
+    }
+
+    // Load remembered login info
+    const saved = JSON.parse(localStorage.getItem('rememberLogin') || 'null');
+    if (saved) {
+      document.getElementById('email').value = saved.email || '';
+      setRole(saved.role || 'student');
+      document.getElementById('rememberMe').checked = true;
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideError();
+
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const remember = document.getElementById('rememberMe').checked;
+      const btn = document.getElementById('loginBtn');
+
+      btn.disabled = true;
+      btn.textContent = 'Logging in...';
+
+      try {
+        const res = await fetch(`${API}/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password, role: selectedRole })
+        });
+
+        if (!res.ok) {
+          showError('Invalid email, password, or selected role.');
+          btn.disabled = false;
+          btn.textContent = 'Login to Dashboard';
+          return;
+        }
+
+        const user = await res.json();
+        if (remember) {
+          localStorage.setItem('rememberLogin', JSON.stringify({ email, role: selectedRole }));
+        } else {
+          localStorage.removeItem('rememberLogin');
+        }
+
+        localStorage.setItem('user', JSON.stringify(user));
+        window.location.href = user.role === 'company' ? 'company_dashboard.html' : 'student_dashboard.html';
+      } catch (err) {
+        console.error(err);
+        showError('Cannot connect to server. Make sure Spring Boot is running on port 8080.');
+        btn.disabled = false;
+        btn.textContent = 'Login to Dashboard';
+      }
+    });
+  </script>
+</body>
+</html>

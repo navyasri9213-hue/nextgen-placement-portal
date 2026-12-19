@@ -1,0 +1,3 @@
+2026-12-19 11:06:24.627847+05:30 jdbc[19]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Syntax error in SQL statement "[*]USERS"; expected "UPDATE"; SQL statement:
+USERS [42001-252]

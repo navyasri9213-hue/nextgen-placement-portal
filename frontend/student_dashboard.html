@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Dashboard - NextGen Placement</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background: radial-gradient(circle at top right, #1e1b4b, #0b1120 60%);
+      color: #e2e8f0; min-height: 100vh; padding: 24px;
+    }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      max-width: 1100px; margin: 0 auto 24px;
+    }
+    .brand { font-size: 1.4rem; font-weight: 700; color: #f8fafc; }
+    .brand span { color: #60a5fa; }
+    .user-area { display: flex; align-items: center; gap: 10px; }
+    .badge, .profile-btn {
+      background: rgba(30, 41, 59, 0.9); border: 1px solid #334155;
+      padding: 8px 14px; border-radius: 999px; font-size: 0.88rem; color: #e2e8f0;
+    }
+    .profile-btn { cursor: pointer; font-weight: 600; transition: 0.2s; }
+    .profile-btn:hover { background: #1e293b; border-color: #60a5fa; color: #fff; }
+    .logout-btn {
+      background: #ef4444; color: #fff; border: none; padding: 8px 16px;
+      border-radius: 9px; font-weight: 600; cursor: pointer;
+    }
+    .logout-btn:hover { background: #dc2626; }
+    .container { max-width: 1100px; margin: 0 auto; }
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px; margin-bottom: 24px;
+    }
+    .stat-card {
+      background: rgba(19, 28, 49, 0.92); border: 1px solid #1e293b;
+      border-radius: 14px; padding: 16px 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+    .stat-label { font-size: 0.82rem; color: #94a3b8; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat-value { font-size: 1.8rem; font-weight: 700; color: #f8fafc; }
+    .stat-card.applied .stat-value { color: #38bdf8; }
+    .stat-card.shortlisted .stat-value { color: #34d399; }
+    .filter-bar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      background: rgba(19, 28, 49, 0.92); border: 1px solid #1e293b;
+      border-radius: 14px; padding: 12px 16px; margin-bottom: 18px;
+    }
+    .filter-bar input[type="text"], .filter-bar select {
+      flex: 1; min-width: 160px; padding: 9px 12px; border-radius: 9px;
+      border: 1px solid #334155; background: #0f172a; color: #f1f5f9; font-size: 0.9rem;
+    }
+    .toggle-label {
+      display: flex; align-items: center; gap: 8px; font-size: 0.88rem; color: #cbd5e1;
+      cursor: pointer; user-select: none; padding: 4px 6px;
+    }
+    h2 { font-size: 1.35rem; margin-bottom: 14px; color: #f8fafc; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 18px; margin-bottom: 36px;
+    }
+    .card {
+      background: rgba(19, 28, 49, 0.92); border: 1px solid #1e293b;
+      border-radius: 16px; padding: 20px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+    }
+    .company { font-size: 0.9rem; font-weight: 600; color: #60a5fa; margin-bottom: 4px; }
+    .title { font-size: 1.2rem; font-weight: 700; color: #f8fafc; margin-bottom: 10px; }
+    .loc-pill {
+      display: inline-block; background: #1e293b; color: #93c5fd;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; margin-bottom: 12px;
+      border: 1px solid #334155;
+    }
+    .meta { font-size: 0.88rem; color: #94a3b8; margin-bottom: 4px; }
+    .meta strong { color: #e2e8f0; }
+    .apply-btn {
+      width: 100%; margin-top: 14px; padding: 10px; border: none; border-radius: 10px;
+      background: #2563eb; color: #fff; font-weight: 600; cursor: pointer;
+    }
+    .apply-btn:hover { background: #1d4ed8; }
+    .apply-btn:disabled { background: #16a34a; cursor: default; opacity: 0.95; }
+    .apply-btn.ineligible { background: #475569; cursor: not-allowed; }
+    .table-wrap {
+      background: rgba(19, 28, 49, 0.92); border: 1px solid #1e293b;
+      border-radius: 16px; padding: 18px; overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid #1e293b; }
+    th { color: #94a3b8; font-weight: 600; }
+    .status {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 600; background: #1e293b; color: #38bdf8;
+    }
+    .status.Shortlisted { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+    .status.Rejected { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+    .withdraw-btn {
+      padding: 5px 11px; border: 1px solid rgba(239, 68, 68, 0.45); border-radius: 7px;
+      background: rgba(239, 68, 68, 0.15); color: #f87171; font-size: 0.8rem;
+      font-weight: 600; cursor: pointer;
+    }
+    .withdraw-btn:hover { background: rgba(239, 68, 68, 0.3); }
+    .empty { color: #94a3b8; font-size: 0.9rem; padding: 12px 0; }
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
+      justify-content: center; align-items: center; padding: 20px; z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #131c31; border: 1px solid #334155; border-radius: 18px;
+      width: 100%; max-width: 460px; padding: 24px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+    }
+    .modal h3 { font-size: 1.25rem; color: #f8fafc; margin-bottom: 4px; }
+    .modal p.sub { font-size: 0.85rem; color: #94a3b8; margin-bottom: 16px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.83rem; color: #cbd5e1; margin-bottom: 5px; }
+    .form-group input, .form-group textarea {
+      width: 100%; padding: 10px 12px; border-radius: 9px;
+      border: 1px solid #334155; background: #0f172a; color: #f1f5f9; font-size: 0.9rem;
+    }
+    .form-group input:focus, .form-group textarea:focus { outline: none; border-color: #3b82f6; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
+    .btn-submit {
+      flex: 1; padding: 11px; border: none; border-radius: 10px;
+      background: #2563eb; color: #fff; font-weight: 600; cursor: pointer;
+    }
+    .btn-cancel {
+      padding: 11px 18px; border: 1px solid #334155; border-radius: 10px;
+      background: transparent; color: #cbd5e1; font-weight: 600; cursor: pointer;
+    }
+    .save-msg { color: #34d399; font-size: 0.85rem; margin-top: 8px; display: none; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">✨ NextGen <span>Placement</span></div>
+    <div class="user-area">
+      <button class="profile-btn" onclick="openProfile()">👤 Profile</button>
+      <div class="badge" id="studentBadge">Student</div>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Live Drives</div>
+        <div class="stat-value" id="statLive">0</div>
+      </div>
+      <div class="stat-card applied">
+        <div class="stat-label">My Applications</div>
+        <div class="stat-value" id="statApplied">0</div>
+      </div>
+      <div class="stat-card shortlisted">
+        <div class="stat-label">Shortlisted</div>
+        <div class="stat-value" id="statShortlisted">0</div>
+      </div>
+    </div>
+
+    <h2>Live Placement Drives</h2>
+    <div class="filter-bar">
+      <input type="text" id="searchInput" placeholder="Search by role or company..." oninput="renderJobs()" />
+      <select id="locationFilter" onchange="renderJobs()">
+        <option value="">All Locations</option>
+      </select>
+      <label class="toggle-label">
+        <input type="checkbox" id="eligibleOnly" onchange="renderJobs()" />
+        Eligible Only
+      </label>
+    </div>
+    <div class="grid" id="jobsGrid">Loading drives...</div>
+
+    <h2>My Applications</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Company</th>
+            <th>Role</th>
+            <th>Location</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="myAppsTable"><tr><td colspan="5" class="empty">Loading applications...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="applyModal">
+    <div class="modal">
+      <h3 id="modalTitle">Apply for Drive</h3>
+      <p class="sub" id="modalSub">Company • Location</p>
+      <form id="applyForm">
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input type="text" id="appName" required />
+        </div>
+        <div class="form-group">
+          <label>Email *</label>
+          <input type="email" id="appEmail" required />
+        </div>
+        <div class="form-group">
+          <label>Branch & Year *</label>
+          <input type="text" id="appBranch" required placeholder="e.g. ECE - 3rd Year" />
+        </div>
+        <div class="form-group">
+          <label>Current CGPA *</label>
+          <input type="number" step="0.01" min="0" max="10" id="appCgpa" required placeholder="e.g. 8.2" />
+        </div>
+        <div class="form-group">
+          <label>Key Skills *</label>
+          <input type="text" id="appSkills" required placeholder="e.g. Java, Spring Boot, HTML, CSS" />
+        </div>
+        <div class="form-group">
+          <label>Resume Link (Optional)</label>
+          <input type="text" id="appResume" placeholder="Google Drive / GitHub link (optional)" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="btn-submit">Submit Application</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="profileModal">
+    <div class="modal">
+      <h3>My Profile</h3>
+      <p class="sub">Your saved details will auto-fill when applying for drives.</p>
+      <form id="profileForm">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="pName" required />
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="pEmail" disabled style="opacity:0.7; cursor:not-allowed;" />
+        </div>
+        <div class="form-group">
+          <label>Branch & Year</label>
+          <input type="text" id="pBranch" placeholder="e.g. ECE - 3rd Year" />
+        </div>
+        <div class="form-group">
+          <label>Current CGPA (0 – 10)</label>
+          <input type="number" step="0.01" min="0" max="10" id="pCgpa" placeholder="e.g. 8.2" />
+        </div>
+        <div class="form-group">
+          <label>Default Skills</label>
+          <input type="text" id="pSkills" placeholder="e.g. Java, SQL, HTML, CSS" />
+        </div>
+        <div class="form-group">
+          <label>Default Resume Link (Optional)</label>
+          <input type="text" id="pResume" placeholder="https://drive.google.com/..." />
+        </div>
+        <div class="save-msg" id="profileSaveMsg">✓ Profile updated!</div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" onclick="closeProfile()">Close</button>
+          <button type="submit" class="btn-submit">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const API = 'http://localhost:8080/api';
+    let user = JSON.parse(localStorage.getItem('user') || 'null');
+
+    if (!user || user.role !== 'student') {
+      window.location.href = 'login.html';
+    }
+
+    document.getElementById('studentBadge').textContent = 'Hi, ' + (user.name || 'Student');
+
+    let allJobs = [];
+    let appliedJobIds = new Set();
+    let selectedJob = null;
+
+    function logout() {
+      localStorage.removeItem('user');
+      window.location.href = 'login.html';
+    }
+
+    function openProfile() {
+      document.getElementById('pName').value = user.name || '';
+      document.getElementById('pEmail').value = user.email || '';
+      document.getElementById('pBranch').value = user.branch || '';
+      document.getElementById('pCgpa').value = user.cgpa || '';
+      document.getElementById('pSkills').value = user.skills || '';
+      document.getElementById('pResume').value = user.resumeLink || '';
+      document.getElementById('profileSaveMsg').style.display = 'none';
+      document.getElementById('profileModal').classList.add('open');
+    }
+
+    function closeProfile() {
+      document.getElementById('profileModal').classList.remove('open');
+    }
+
+    document.getElementById('profileForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      user.name = document.getElementById('pName').value.trim();
+      user.branch = document.getElementById('pBranch').value.trim();
+      user.cgpa = document.getElementById('pCgpa').value ? parseFloat(document.getElementById('pCgpa').value) : '';
+      user.skills = document.getElementById('pSkills').value.trim();
+      user.resumeLink = document.getElementById('pResume').value.trim();
+      localStorage.setItem('user', JSON.stringify(user));
+      document.getElementById('studentBadge').textContent = 'Hi, ' + (user.name || 'Student');
+      document.getElementById('profileSaveMsg').style.display = 'block';
+      renderJobs();
+      setTimeout(closeProfile, 800);
+    });
+
+    async function loadMyApps() {
+      const tbody = document.getElementById('myAppsTable');
+      try {
+        const res = await fetch(API + '/applications');
+        const all = res.ok ? await res.json() : [];
+        const mine = all.filter(function(a) {
+          return (a.studentEmail && user.email && a.studentEmail.toLowerCase() === user.email.toLowerCase()) ||
+            (a.studentId && user.id && Number(a.studentId) === Number(user.id));
+        });
+        appliedJobIds = new Set(mine.map(function(a) { return Number(a.jobId); }));
+
+        document.getElementById('statApplied').textContent = mine.length;
+        document.getElementById('statShortlisted').textContent = mine.filter(function(a) {
+          return a.status === 'Shortlisted';
+        }).length;
+
+        if (!mine.length) {
+          tbody.innerHTML = '<tr><td colspan="5" class="empty">You have not applied to any drives yet.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = mine.map(function(a) {
+          const statusVal = a.status || 'Applied';
+          const canWithdraw = statusVal !== 'Shortlisted' && statusVal !== 'Rejected';
+          const actionHtml = canWithdraw
+            ? '<button class="withdraw-btn" onclick="withdrawApp(' + a.id + ')">Withdraw</button>'
+            : '-';
+          return '<tr>' +
+            '<td>' + (a.company || a.companyName || '-') + '</td>' +
+            '<td>' + (a.jobTitle || '-') + '</td>' +
+            '<td>' + (a.location || '-') + '</td>' +
+            '<td><span class="status ' + statusVal + '">' + statusVal + '</span></td>' +
+            '<td>' + actionHtml + '</td>' +
+          '</tr>';
+        }).join('');
+      } catch (e) {
+        console.error(e);
+        tbody.innerHTML = '<tr><td colspan="5" class="empty">Could not load applications.</td></tr>';
+      }
+    }
+
+    async function withdrawApp(appId) {
+      if (!confirm('Withdraw this application?')) return;
+      try {
+        const res = await fetch(API + '/applications/' + appId, { method: 'DELETE' });
+        if (res.ok) {
+          await loadMyApps();
+          renderJobs();
+        } else {
+          alert('Could not withdraw. Make sure backend is restarted.');
+        }
+      } catch (e) {
+        alert('Error connecting to backend.');
+      }
+    }
+
+    function populateLocationFilter(jobs) {
+      const sel = document.getElementById('locationFilter');
+      const current = sel.value;
+      const locs = Array.from(new Set(jobs.map(function(j) {
+        return (j.location || '').trim();
+      }).filter(Boolean))).sort();
+      sel.innerHTML = '<option value="">All Locations</option>' +
+        locs.map(function(l) {
+          return '<option value="' + l + '">' + l + '</option>';
+        }).join('');
+      sel.value = current;
+    }
+
+    async function loadJobs() {
+      const grid = document.getElementById('jobsGrid');
+      try {
+        const res = await fetch(API + '/jobs');
+        allJobs = res.ok ? await res.json() : [];
+        document.getElementById('statLive').textContent = allJobs.length;
+        populateLocationFilter(allJobs);
+        renderJobs();
+      } catch (e) {
+        console.error(e);
+        grid.innerHTML = '<div class="empty">Could not connect to backend server.</div>';
+      }
+    }
+
+    function renderJobs() {
+      const grid = document.getElementById('jobsGrid');
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const locFilter = document.getElementById('locationFilter').value.trim().toLowerCase();
+      const eligibleOnly = document.getElementById('eligibleOnly').checked;
+      const studentCgpa = parseFloat(user.cgpa);
+
+      const filtered = allJobs.filter(function(j) {
+        const title = (j.title || '').toLowerCase();
+        const comp = (j.company || j.companyName || '').toLowerCase();
+        const loc = (j.location || '').toLowerCase();
+        if (query && !title.includes(query) && !comp.includes(query)) return false;
+        if (locFilter && loc !== locFilter) return false;
+        if (eligibleOnly && !isNaN(studentCgpa) && j.minCgpa != null && studentCgpa < Number(j.minCgpa)) return false;
+        return true;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="empty">No matching placement drives found.</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(function(j) {
+        const comp = j.company || j.companyName || 'Company';
+        const ctc = j.ctc || j.salary || j.packageAmount || 'TBD';
+        const isApplied = appliedJobIds.has(Number(j.id));
+        const isEligible = isNaN(studentCgpa) || j.minCgpa == null || studentCgpa >= Number(j.minCgpa);
+
+        let btnHtml = '<button class="apply-btn" onclick="openModal(' + j.id + ')">Apply Now</button>';
+        if (isApplied) {
+          btnHtml = '<button class="apply-btn" disabled>Applied ✓</button>';
+        } else if (!isEligible && eligibleOnly) {
+          btnHtml = '<button class="apply-btn ineligible" disabled>Min CGPA ' + j.minCgpa + '</button>';
+        }
+
+        return '<div class="card">' +
+          '<div>' +
+            '<div class="company">' + comp + '</div>' +
+            '<div class="title">' + j.title + '</div>' +
+            '<div class="loc-pill">📍 ' + (j.location || 'Not specified') + '</div>' +
+            '<div class="meta">Package: <strong>' + ctc + '</strong></div>' +
+            '<div class="meta">Min CGPA: <strong>' + j.minCgpa + '</strong></div>' +
+          '</div>' +
+          btnHtml +
+        '</div>';
+      }).join('');
+    }
+
+    function openModal(jobId) {
+      selectedJob = allJobs.find(function(j) { return Number(j.id) === Number(jobId); });
+      if (!selectedJob) return;
+      document.getElementById('modalTitle').textContent = 'Apply for ' + selectedJob.title;
+      document.getElementById('modalSub').textContent =
+        (selectedJob.company || selectedJob.companyName || 'Company') + ' • ' + (selectedJob.location || 'Location TBD');
+      document.getElementById('appName').value = user.name || '';
+      document.getElementById('appEmail').value = user.email || '';
+      document.getElementById('appBranch').value = user.branch || '';
+      document.getElementById('appCgpa').value = user.cgpa || '';
+      document.getElementById('appSkills').value = user.skills || '';
+      document.getElementById('appResume').value = user.resumeLink || '';
+      document.getElementById('applyModal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('applyModal').classList.remove('open');
+      selectedJob = null;
+    }
+
+    document.getElementById('applyForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      if (!selectedJob) return;
+      const payload = {
+        jobId: selectedJob.id,
+        jobTitle: selectedJob.title,
+        company: selectedJob.company || selectedJob.companyName || 'Company',
+        location: selectedJob.location || 'Not specified',
+        studentId: user.id || null,
+        studentName: document.getElementById('appName').value.trim(),
+        studentEmail: document.getElementById('appEmail').value.trim(),
+        branch: document.getElementById('appBranch').value.trim(),
+        cgpa: parseFloat(document.getElementById('appCgpa').value),
+        skills: document.getElementById('appSkills').value.trim(),
+        resumeLink: document.getElementById('appResume').value.trim() || 'N/A',
+        status: 'Applied'
+      };
+      try {
+        const res = await fetch(API + '/applications', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          closeModal();
+          await loadMyApps();
+          renderJobs();
+          alert('Application submitted successfully!');
+        } else {
+          alert('Failed to submit application. Please check the backend.');
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Error connecting to backend.');
+      }
+    });
+
+    (async function() {
+      await loadMyApps();
+      await loadJobs();
+    })();
+  </script>
+</body>
+</html>

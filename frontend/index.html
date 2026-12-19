@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NextGen Placement Portal</title>
+    <meta name="description" content="Connect top talent with world-class companies. The premium campus placement platform.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <span class="logo-icon">✨</span> NextGen<span class="logo-highlight">Placement</span>
+            </a>
+            <div class="nav-links">
+                <a href="#features" class="nav-link">Features</a>
+                <a href="#drives" class="nav-link">Live Drives</a>
+                <a href="login.html" class="btn btn-outline">Login</a>
+                <a href="register.html" class="btn btn-primary">Get Started</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero">
+        <div class="hero-content">
+            <h1 class="hero-title">Launch Your Career With <br/><span class="text-gradient">Top Companies</span></h1>
+            <p class="hero-subtitle">The ultimate bridge connecting brilliant students, innovative companies, and academic institutions in one seamless platform.</p>
+            <div class="hero-actions">
+                <a href="login.html?role=student" class="btn btn-primary btn-large">I am a Student</a>
+                <a href="login.html?role=company" class="btn btn-secondary btn-large">I am a Company</a>
+            </div>
+        </div>
+        <div class="hero-graphics">
+            <div class="glass-card mockup-card">
+                <div class="mockup-header">
+                    <div class="dot red"></div>
+                    <div class="dot yellow"></div>
+                    <div class="dot green"></div>
+                </div>
+                <div class="mockup-body">
+                    <div class="mockup-line w-75"></div>
+                    <div class="mockup-line w-50"></div>
+                    <div class="mockup-line w-100 mt-2"></div>
+                    <div class="mockup-stats">
+                        <div class="stat-box"></div>
+                        <div class="stat-box"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </header>
+
+    <!-- Features Section -->
+    <section id="features" class="features">
+        <div class="section-header">
+            <h2>Designed for <span class="text-gradient">Everyone</span></h2>
+            <p>A unified platform tailored for all stakeholders in the placement journey.</p>
+        </div>
+        
+        <div class="feature-grid">
+            <div class="feature-card glass-card">
+                <div class="feature-icon">🎓</div>
+                <h3>For Students</h3>
+                <p>Create standout profiles, upload resumes, discover eligible companies, and track your applications in real-time.</p>
+            </div>
+            
+            <div class="feature-card glass-card">
+                <div class="feature-icon">🏢</div>
+                <h3>For Companies</h3>
+                <p>Post job openings, set precise eligibility criteria, filter applicants instantly, and shortlist top talent with ease.</p>
+            </div>
+
+            <div class="feature-card glass-card">
+                <div class="feature-icon">🛡️</div>
+                <h3>For Administrators</h3>
+                <p>Manage users, approve job postings, monitor placement statistics, and oversee the entire campus recruitment process.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Live Placement Drives Section -->
+    <section id="drives" class="features">
+        <div class="section-header">
+            <h2>Active <span class="text-gradient">Placement Drives</span></h2>
+            <p>Search and apply to verified campus & off-campus opportunities.</p>
+            
+            <div style="margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;">
+                <input type="text" id="jobSearch" placeholder="Search role or company (e.g. Java, Remote)..." 
+                    style="padding: 10px 16px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08); color: inherit; min-width: 260px;">
+                <button class="btn btn-primary filter-btn" data-filter="all">All</button>
+                <button class="btn btn-outline filter-btn" data-filter="remote">Remote</button>
+                <button class="btn btn-outline filter-btn" data-filter="onsite">On-Site</button>
+            </div>
+        </div>
+
+        <div class="feature-grid" id="jobList">
+            <div class="feature-card glass-card job-card" data-type="remote">
+                <div class="feature-icon">💻</div>
+                <h3>Java Full-Stack Intern</h3>
+                <p><strong>TechNova Solutions</strong> • Remote (WFH)</p>
+                <p style="font-size: 0.9rem; margin-top: 8px;">Skills: Java, HTML, CSS, SQL • Stipend: ₹15,000/mo</p>
+                <button class="btn btn-primary apply-btn" style="margin-top: 14px; width: 100%;">Apply Now</button>
+            </div>
+
+            <div class="feature-card glass-card job-card" data-type="onsite">
+                <div class="feature-icon">🚀</div>
+                <h3>Frontend Web Developer</h3>
+                <p><strong>CloudPulse Labs</strong> • Hyderabad (On-Site)</p>
+                <p style="font-size: 0.9rem; margin-top: 8px;">Skills: HTML5, CSS3, JavaScript • CTC: 5.5 LPA</p>
+                <button class="btn btn-primary apply-btn" style="margin-top: 14px; width: 100%;">Apply Now</button>
+            </div>
+
+            <div class="feature-card glass-card job-card" data-type="remote">
+                <div class="feature-icon">📊</div>
+                <h3>Data Analyst Trainee</h3>
+                <p><strong>FinSight Analytics</strong> • Remote (WFH)</p>
+                <p style="font-size: 0.9rem; margin-top: 8px;">Skills: Excel, SQL, Python • Stipend: ₹12,000/mo</p>
+                <button class="btn btn-primary apply-btn" style="margin-top: 14px; width: 100%;">Apply Now</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <a href="#" class="logo">NextGen<span class="logo-highlight">Placement</span></a>
+                <p>Empowering the next generation of professionals.</p>
+            </div>
+            <div class="footer-links">
+                <div class="link-group">
+                    <h4>Platform</h4>
+                    <a href="#">Students</a>
+                    <a href="#">Companies</a>
+                    <a href="#">Admin</a>
+                </div>
+                <div class="link-group">
+                    <h4>Support</h4>
+                    <a href="#">Help Center</a>
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 NextGen Placement. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

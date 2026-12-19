@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Company Dashboard - NextGen Placement</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background: radial-gradient(circle at top right, #1e1b4b, #0b1120 60%);
+      color: #e2e8f0; min-height: 100vh; padding: 24px;
+    }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      max-width: 1100px; margin: 0 auto 24px;
+    }
+    .brand { font-size: 1.4rem; font-weight: 700; color: #f8fafc; }
+    .brand span { color: #60a5fa; }
+    .user-area { display: flex; align-items: center; gap: 12px; }
+    .badge {
+      background: rgba(30, 41, 59, 0.9); border: 1px solid #334155;
+      padding: 8px 15px; border-radius: 999px; font-size: 0.9rem; color: #e2e8f0;
+    }
+    button.badge { cursor: pointer; font-weight: 600; transition: 0.2s; }
+    button.badge:hover { background: #1e293b; border-color: #60a5fa; color: #fff; }
+    .logout-btn {
+      background: #ef4444; color: #fff; border: none; padding: 8px 16px;
+      border-radius: 9px; font-weight: 600; cursor: pointer;
+    }
+    .logout-btn:hover { background: #dc2626; }
+    .container { max-width: 1100px; margin: 0 auto; }
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px; margin-bottom: 24px;
+    }
+    .stat-card {
+      background: rgba(19, 28, 49, 0.92); border: 1px solid #1e293b;
+      border-radius: 14px; padding: 16px 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+    .stat-label { font-size: 0.82rem; color: #94a3b8; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat-value { font-size: 1.8rem; font-weight: 700; color: #f8fafc; }
+    .stat-card.applicants .stat-value { color: #38bdf8; }
+    .stat-card.shortlisted .stat-value { color: #34d399; }
+    h2 { font-size: 1.35rem; margin-bottom: 14px; color: #f8fafc; }
+    .section-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px; flex-wrap: wrap; gap: 10px;
+    }
+    .section-header h2 { margin-bottom: 0; }
+    .export-btn {
+      padding: 8px 16px; border: 1px solid #334155; border-radius: 9px;
+      background: #1e293b; color: #93c5fd; font-weight: 600; font-size: 0.86rem; cursor: pointer;
+    }
+    .export-btn:hover { background: #2563eb; color: #fff; border-color: #2563eb; }
+    .panel {
+      background: rgba(19, 28, 49, 0.92); border: 1px solid #1e293b;
+      border-radius: 16px; padding: 22px; margin-bottom: 28px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+    }
+    .form-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px;
+    }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.83rem; color: #cbd5e1; margin-bottom: 5px; }
+    input {
+      width: 100%; padding: 10px 12px; border-radius: 9px;
+      border: 1px solid #334155; background: #0f172a; color: #f1f5f9; font-size: 0.9rem;
+    }
+    input:focus { outline: none; border-color: #3b82f6; }
+    .post-btn {
+      margin-top: 6px; padding: 11px 24px; border: none; border-radius: 10px;
+      background: #2563eb; color: #fff; font-weight: 600; font-size: 0.95rem; cursor: pointer;
+    }
+    .post-btn:hover { background: #1d4ed8; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px; margin-bottom: 32px;
+    }
+    .card {
+      background: rgba(19, 28, 49, 0.92); border: 1px solid #1e293b;
+      border-radius: 16px; padding: 18px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .title { font-size: 1.15rem; font-weight: 700; color: #f8fafc; margin-bottom: 8px; }
+    .loc-pill {
+      display: inline-block; background: #1e293b; color: #93c5fd;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; margin-bottom: 10px;
+      border: 1px solid #334155;
+    }
+    .meta { font-size: 0.88rem; color: #94a3b8; margin-bottom: 4px; }
+    .meta strong { color: #e2e8f0; }
+    .delete-btn {
+      width: 100%; margin-top: 12px; padding: 9px; border: 1px solid rgba(239, 68, 68, 0.4);
+      border-radius: 9px; background: rgba(239, 68, 68, 0.12); color: #f87171;
+      font-weight: 600; cursor: pointer;
+    }
+    .delete-btn:hover { background: rgba(239, 68, 68, 0.25); }
+    .table-wrap {
+      background: rgba(19, 28, 49, 0.92); border: 1px solid #1e293b;
+      border-radius: 16px; padding: 18px; overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid #1e293b; }
+    th { color: #94a3b8; font-weight: 600; }
+    .status {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 600; background: #1e293b; color: #38bdf8;
+    }
+    .status.Shortlisted { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+    .status.Rejected { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+    .action-btns { display: flex; gap: 6px; }
+    .btn-shortlist, .btn-reject {
+      padding: 6px 10px; border: none; border-radius: 7px; font-size: 0.8rem;
+      font-weight: 600; cursor: pointer;
+    }
+    .btn-shortlist { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .btn-shortlist:hover { background: rgba(16, 185, 129, 0.35); }
+    .btn-reject { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .btn-reject:hover { background: rgba(239, 68, 68, 0.35); }
+    .empty { color: #94a3b8; font-size: 0.9rem; padding: 12px 0; }
+    a.res-link { color: #60a5fa; text-decoration: none; }
+    a.res-link:hover { text-decoration: underline; }
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
+      justify-content: center; align-items: center; padding: 20px; z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #131c31; border: 1px solid #334155; border-radius: 18px;
+      width: 100%; max-width: 440px; padding: 24px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+    }
+    .modal h3 { font-size: 1.25rem; color: #f8fafc; margin-bottom: 4px; }
+    .modal p.sub { font-size: 0.85rem; color: #94a3b8; margin-bottom: 16px; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 14px; }
+    .btn-submit {
+      flex: 1; padding: 11px; border: none; border-radius: 10px;
+      background: #2563eb; color: #fff; font-weight: 600; cursor: pointer;
+    }
+    .btn-cancel {
+      padding: 11px 18px; border: 1px solid #334155; border-radius: 10px;
+      background: transparent; color: #cbd5e1; font-weight: 600; cursor: pointer;
+    }
+    .save-msg { color: #34d399; font-size: 0.85rem; margin-top: 8px; display: none; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">✨ NextGen <span>Company</span></div>
+    <div class="user-area">
+      <button class="badge" id="companyBadge" onclick="openProfile()">🏢 Profile</button>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">My Posted Drives</div>
+        <div class="stat-value" id="statDrives">0</div>
+      </div>
+      <div class="stat-card applicants">
+        <div class="stat-label">My Applicants</div>
+        <div class="stat-value" id="statApps">0</div>
+      </div>
+      <div class="stat-card shortlisted">
+        <div class="stat-label">Shortlisted</div>
+        <div class="stat-value" id="statShortlisted">0</div>
+      </div>
+    </div>
+
+    <h2>Post a New Placement Drive</h2>
+    <div class="panel">
+      <form id="jobForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Job Role / Title *</label>
+            <input type="text" id="jobTitle" required placeholder="e.g. Java Full Stack Developer" />
+          </div>
+          <div class="form-group">
+            <label>Location *</label>
+            <input type="text" id="jobLocation" required placeholder="e.g. Hyderabad / Remote" />
+          </div>
+          <div class="form-group">
+            <label>Package (CTC) *</label>
+            <input type="text" id="jobSalary" required placeholder="e.g. 6.5 LPA" />
+          </div>
+          <div class="form-group">
+            <label>Min CGPA (0 – 10) *</label>
+            <input type="number" step="0.1" min="0" max="10" id="jobCgpa" required placeholder="e.g. 7.0" />
+          </div>
+        </div>
+        <button type="submit" class="post-btn">+ Post Drive</button>
+      </form>
+    </div>
+
+    <h2>My Posted Drives</h2>
+    <div class="grid" id="drivesGrid">Loading drives...</div>
+
+    <div class="section-header">
+      <h2>Student Applications</h2>
+      <button class="export-btn" onclick="exportCSV()">⬇ Export CSV</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Branch / CGPA</th>
+            <th>Role</th>
+            <th>Resume</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="appsTable"><tr><td colspan="6" class="empty">Loading applications...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="profileModal">
+    <div class="modal">
+      <h3>Company Profile</h3>
+      <p class="sub">View or update your company account details.</p>
+      <form id="profileForm">
+        <div class="form-group">
+          <label>Company Name</label>
+          <input type="text" id="cName" required />
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="cEmail" disabled style="opacity:0.7; cursor:not-allowed;" />
+        </div>
+        <div class="form-group">
+          <label>Role</label>
+          <input type="text" value="Company / Recruiter" disabled style="opacity:0.7; cursor:not-allowed;" />
+        </div>
+        <div class="form-group">
+          <label>Headquarters / Location (Optional)</label>
+          <input type="text" id="cLocation" placeholder="e.g. Hyderabad / Bengaluru" />
+        </div>
+        <div class="save-msg" id="profileSaveMsg">✓ Company profile updated!</div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" onclick="closeProfile()">Close</button>
+          <button type="submit" class="btn-submit">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const API = 'http://localhost:8080/api';
+    let user = JSON.parse(localStorage.getItem('user') || 'null');
+
+    if (!user || user.role !== 'company') {
+      window.location.href = 'login.html';
+    }
+
+    let companyName = (user.name || 'Company').trim();
+    document.getElementById('companyBadge').textContent = '🏢 ' + companyName;
+
+    let myJobIds = new Set();
+    let currentMyApps = [];
+
+    function logout() {
+      localStorage.removeItem('user');
+      window.location.href = 'login.html';
+    }
+
+    function openProfile() {
+      document.getElementById('cName').value = user.name || '';
+      document.getElementById('cEmail').value = user.email || '';
+      document.getElementById('cLocation').value = user.location || '';
+      document.getElementById('profileSaveMsg').style.display = 'none';
+      document.getElementById('profileModal').classList.add('open');
+    }
+
+    function closeProfile() {
+      document.getElementById('profileModal').classList.remove('open');
+    }
+
+    document.getElementById('profileForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      user.name = document.getElementById('cName').value.trim();
+      user.location = document.getElementById('cLocation').value.trim();
+      companyName = user.name || 'Company';
+      localStorage.setItem('user', JSON.stringify(user));
+      document.getElementById('companyBadge').textContent = '🏢 ' + companyName;
+      document.getElementById('profileSaveMsg').style.display = 'block';
+      await loadDrives();
+      await loadApplications();
+      setTimeout(closeProfile, 800);
+    });
+
+    function matchesMyCompany(item) {
+      const itemComp = (item.company || item.companyName || '').trim().toLowerCase();
+      return itemComp === companyName.toLowerCase();
+    }
+
+    async function loadDrives() {
+      const grid = document.getElementById('drivesGrid');
+      try {
+        const res = await fetch(API + '/jobs');
+        const allJobs = res.ok ? await res.json() : [];
+        const myJobs = allJobs.filter(matchesMyCompany);
+        myJobIds = new Set(myJobs.map(function(j) { return Number(j.id); }));
+        document.getElementById('statDrives').textContent = myJobs.length;
+
+        if (!myJobs.length) {
+          grid.innerHTML = '<div class="empty">No drives posted by <strong>' + companyName + '</strong> yet. Use the form above to post your first drive!</div>';
+          return;
+        }
+
+        grid.innerHTML = myJobs.map(function(j) {
+          return '<div class="card">' +
+            '<div>' +
+              '<div class="title">' + j.title + '</div>' +
+              '<div class="loc-pill">📍 ' + (j.location || 'Not specified') + '</div>' +
+              '<div class="meta">Company: <strong>' + (j.company || j.companyName || companyName) + '</strong></div>' +
+              '<div class="meta">Package: <strong>' + (j.ctc || j.salary || j.packageAmount || 'TBD') + '</strong></div>' +
+              '<div class="meta">Min CGPA: <strong>' + j.minCgpa + '</strong></div>' +
+            '</div>' +
+            '<button class="delete-btn" onclick="deleteDrive(' + j.id + ')">🗑 Delete Drive</button>' +
+          '</div>';
+        }).join('');
+      } catch (e) {
+        console.error(e);
+        grid.innerHTML = '<div class="empty">Could not load drives.</div>';
+      }
+    }
+
+    async function deleteDrive(jobId) {
+      if (!confirm('Delete this drive?')) return;
+      try {
+        const res = await fetch(API + '/jobs/' + jobId, { method: 'DELETE' });
+        if (res.ok) {
+          await loadDrives();
+          await loadApplications();
+        } else {
+          alert('Delete failed. Check if backend is running.');
+        }
+      } catch (e) {
+        alert('Error connecting to backend.');
+      }
+    }
+
+    async function loadApplications() {
+      const tbody = document.getElementById('appsTable');
+      try {
+        const res = await fetch(API + '/applications');
+        const allApps = res.ok ? await res.json() : [];
+        const myApps = allApps.filter(function(a) {
+          return myJobIds.has(Number(a.jobId)) || matchesMyCompany(a);
+        });
+        currentMyApps = myApps;
+
+        document.getElementById('statApps').textContent = myApps.length;
+        document.getElementById('statShortlisted').textContent = myApps.filter(function(a) {
+          return a.status === 'Shortlisted';
+        }).length;
+
+        if (!myApps.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="empty">No applications received for ' + companyName + ' yet.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = myApps.map(function(a) {
+          const resHtml = a.resumeLink && a.resumeLink.startsWith('http')
+            ? '<a class="res-link" href="' + a.resumeLink + '" target="_blank">View</a>'
+            : '<span style="color:#64748b;">' + (a.resumeLink || 'N/A') + '</span>';
+          const statusVal = a.status || 'Applied';
+          return '<tr>' +
+            '<td><strong>' + (a.studentName || '-') + '</strong><br><span style="color:#94a3b8;font-size:0.8rem;">' + (a.studentEmail || '') + '</span></td>' +
+            '<td>' + (a.branch || '-') + ' / ' + (a.cgpa ?? '-') + '</td>' +
+            '<td>' + (a.jobTitle || '-') + '</td>' +
+            '<td>' + resHtml + '</td>' +
+            '<td><span class="status ' + statusVal + '">' + statusVal + '</span></td>' +
+            '<td><div class="action-btns">' +
+              '<button class="btn-shortlist" onclick="updateStatus(' + a.id + ', \'Shortlisted\')">Shortlist</button>' +
+              '<button class="btn-reject" onclick="updateStatus(' + a.id + ', \'Rejected\')">Reject</button>' +
+            '</div></td>' +
+          '</tr>';
+        }).join('');
+      } catch (e) {
+        console.error(e);
+        tbody.innerHTML = '<tr><td colspan="6" class="empty">Could not load applications.</td></tr>';
+      }
+    }
+
+    function exportCSV() {
+      if (!currentMyApps.length) {
+        alert('No applications to export.');
+        return;
+      }
+      const headers = ['Student Name', 'Email', 'Branch', 'CGPA', 'Role', 'Status', 'Resume Link'];
+      const rows = currentMyApps.map(function(a) {
+        return [
+          '"' + String(a.studentName || '').replace(/"/g, '""') + '"',
+          '"' + String(a.studentEmail || '').replace(/"/g, '""') + '"',
+          '"' + String(a.branch || '').replace(/"/g, '""') + '"',
+          a.cgpa ?? '',
+          '"' + String(a.jobTitle || '').replace(/"/g, '""') + '"',
+          '"' + String(a.status || 'Applied').replace(/"/g, '""') + '"',
+          '"' + String(a.resumeLink || 'N/A').replace(/"/g, '""') + '"'
+        ].join(',');
+      });
+      const csv = [headers.join(',')].concat(rows).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = companyName.replace(/\s+/g, '_') + '_Applicants.csv';
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function updateStatus(appId, status) {
+      try {
+        const res = await fetch(API + '/applications/' + appId + '/status', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: status })
+        });
+        if (res.ok) {
+          await loadApplications();
+        } else {
+          alert('Status update failed. Check if backend is restarted.');
+        }
+      } catch (e) {
+        alert('Error updating status.');
+      }
+    }
+
+    document.getElementById('jobForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const cgpa = parseFloat(document.getElementById('jobCgpa').value);
+      if (isNaN(cgpa) || cgpa < 0 || cgpa > 10) {
+        alert('Min CGPA must be between 0 and 10.');
+        return;
+      }
+      const payload = {
+        title: document.getElementById('jobTitle').value.trim(),
+        companyName: companyName,
+        company: companyName,
+        location: document.getElementById('jobLocation').value.trim(),
+        salary: document.getElementById('jobSalary').value.trim(),
+        minCgpa: cgpa
+      };
+      try {
+        const res = await fetch(API + '/jobs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          document.getElementById('jobForm').reset();
+          await loadDrives();
+          await loadApplications();
+          alert('Drive posted successfully!');
+        } else {
+          alert('Failed to post drive.');
+        }
+      } catch (err) {
+        alert('Error connecting to backend.');
+      }
+    });
+
+    (async function() {
+      await loadDrives();
+      await loadApplications();
+    })();
+  </script>
+</body>
+</html>
